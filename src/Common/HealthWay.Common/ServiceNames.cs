@@ -6,6 +6,15 @@ public static class ServiceNames
     public const string Console = "healthway-agents-console";
     public const string Ollama = "ollama";
     public const string Llama = "llama3-2";
+    public const string Postgres = "postgres";
+    public const string PatientDb = "patient-db";
+    public const string PatientVector = "patient-vector";
+}
+
+/// <summary>PostgreSQL database names.</summary>
+public static class DatabaseNames
+{
+    public const string Patient = "healthway_patient";
 }
 
 /// <summary>Ollama model identifiers.</summary>
