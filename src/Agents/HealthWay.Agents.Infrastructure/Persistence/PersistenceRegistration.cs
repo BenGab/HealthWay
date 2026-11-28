@@ -1,3 +1,5 @@
+using HealthWay.Agents.Application.Persistence;
+using HealthWay.Agents.Infrastructure.Persistence.Repositories;
 using HealthWay.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +18,10 @@ internal static class PersistenceRegistration
         builder.Services.AddDbContextFactory<PatientDbContext>((sp, options) =>
             options.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>())
                 .UsePatientSeeding());
+
+        builder.Services.AddTransient<IPatientRepository, PatientRepository>();
+        builder.Services.AddTransient<IDoctorRepository, DoctorRepository>();
+        builder.Services.AddTransient<IHealthDataRepository, HealthDataRepository>();
 
         builder.AddQdrantClient(ServiceNames.PatientVector);
 
