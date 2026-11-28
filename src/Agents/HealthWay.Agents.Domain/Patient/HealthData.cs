@@ -1,0 +1,19 @@
+namespace HealthWay.Agents.Domain;
+
+/// <summary>One measurement of a patient's vital signs.</summary>
+public sealed class HealthData
+{
+    public Guid HealthDataId { get; init; } = Guid.CreateVersion7();
+
+    public Guid PatientId { get; init; }
+
+    public DateTimeOffset MeasuredAt { get; init; }
+
+    public required BloodPressure BloodPressure { get; init; }
+
+    public int HeartRateBpm { get; init; }
+
+    public decimal BloodGlucoseMmolPerL { get; init; }
+
+    public Patient? Patient { get; init; }
+}

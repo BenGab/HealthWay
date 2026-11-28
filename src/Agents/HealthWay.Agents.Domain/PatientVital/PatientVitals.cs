@@ -4,7 +4,7 @@ namespace HealthWay.Agents.Domain;
 
 [Description("Latest vital signs of a patient.")]
 public sealed record PatientVitals(
-    [property: Description("Unique identifier of the patient.")] string PatientId,
+    [property: Description("Unique identifier of the patient.")] Guid PatientId,
     [property: Description("Date and time of the measurement (UTC, ISO 8601).")] DateTimeOffset MeasuredAt,
     [property: Description("Blood pressure reading.")] BloodPressure BloodPressure,
     [property: Description("Heart rate in beats per minute.")] int HeartRateBpm,

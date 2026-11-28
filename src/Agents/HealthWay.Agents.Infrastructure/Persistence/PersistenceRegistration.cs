@@ -14,7 +14,8 @@ internal static class PersistenceRegistration
 
         // A factory, because the singleton agent resolves its tools from the root provider.
         builder.Services.AddDbContextFactory<PatientDbContext>((sp, options) =>
-            options.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>()));
+            options.UseNpgsql(sp.GetRequiredService<NpgsqlDataSource>())
+                .UsePatientSeeding());
 
         builder.AddQdrantClient(ServiceNames.PatientVector);
 
