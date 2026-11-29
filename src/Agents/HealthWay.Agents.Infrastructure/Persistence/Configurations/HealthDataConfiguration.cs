@@ -13,6 +13,7 @@ internal sealed class HealthDataConfiguration : IEntityTypeConfiguration<HealthD
         builder.HasKey(x => x.HealthDataId);
         builder.Property(x => x.HealthDataId).HasColumnName("health_data_id").ValueGeneratedNever();
 
+        // Length and type follow the referenced patient key.
         builder.Property(x => x.PatientId).HasColumnName("patient_id");
         builder.Property(x => x.MeasuredAt).HasColumnName("measured_at");
 

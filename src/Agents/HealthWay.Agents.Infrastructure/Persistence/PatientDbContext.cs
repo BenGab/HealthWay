@@ -8,11 +8,9 @@ public sealed class PatientDbContext(DbContextOptions<PatientDbContext> options)
 {
     public DbSet<Patient> Patients => Set<Patient>();
 
-    public DbSet<Doctor> Doctors => Set<Doctor>();
-
-    public DbSet<PatientDoctor> PatientDoctors => Set<PatientDoctor>();
-
     public DbSet<HealthData> HealthData => Set<HealthData>();
+
+    public DbSet<Complaint> Complaints => Set<Complaint>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PatientDbContext).Assembly);

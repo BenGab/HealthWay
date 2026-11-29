@@ -1,15 +1,20 @@
 namespace HealthWay.Agents.Domain;
 
-/// <summary>A patient and the root of their health data.</summary>
+/// <summary>A patient and the root of their health data and complaints.</summary>
 public sealed class Patient
 {
-    public Guid PatientId { get; init; } = Guid.CreateVersion7();
+    public const int PatientIdLength = 9;
 
-    public required string PatientName { get; set; }
+    /// <summary>The health insurance (TAJ) number, <see cref="PatientIdLength"/> characters long.</summary>
+    public required string PatientId { get; init; }
+
+    public required string FullName { get; set; }
+
+    public required string BirthName { get; set; }
 
     public string? Description { get; set; }
 
-    public ICollection<PatientDoctor> DoctorAssignments { get; } = [];
-
     public ICollection<HealthData> HealthData { get; } = [];
+
+    public ICollection<Complaint> Complaints { get; } = [];
 }

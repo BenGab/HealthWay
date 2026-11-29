@@ -8,6 +8,7 @@ var ollama = builder.AddOllama(ServiceNames.Ollama)
     .WithDataVolume();
 
 var llama = ollama.AddModel(ServiceNames.Llama, ModelNames.Llama32);
+var embedding = ollama.AddModel(ServiceNames.Embedding, ModelNames.NomicEmbedText);
 
 var postgres = builder.AddPostgres(ServiceNames.Postgres)
     .WithDataVolume()
@@ -22,6 +23,8 @@ var patientVector = builder.AddQdrant(ServiceNames.PatientVector)
 builder.AddSolutionProject(ServiceNames.Console, ProjectNames.Console)
     .WithReference(llama)
     .WaitFor(llama)
+    .WithReference(embedding)
+    .WaitFor(embedding)
     .WithReference(patientDb)
     .WaitFor(patientDb)
     .WithReference(patientVector)

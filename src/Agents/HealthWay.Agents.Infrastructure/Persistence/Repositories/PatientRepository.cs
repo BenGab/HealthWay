@@ -4,50 +4,46 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HealthWay.Agents.Infrastructure.Persistence.Repositories;
 
-internal sealed class PatientRepository(
-    IDbContextFactory<PatientDbContext> contextFactory,
-    TimeProvider timeProvider) : EditableRepository<Patient>(contextFactory), IPatientRepository
+internal sealed class PatientRepository(PatientDbContext context)
+    : Repository<Patient, string>(context), IPatientRepository
 {
-    protected override IQueryable<Patient> Order(IQueryable<Patient> query) =>
-        query.OrderBy(p => p.PatientName);
-
-    public async Task<IReadOnlyList<Doctor>> GetDoctorsAsync(Guid patientId, CancellationToken cancellationToken = default)
-    {
-        await using var context = await CreateContextAsync(cancellationToken);
-        return await context.PatientDoctors
+    public async Task<IReadOnlyList<Patient>> ListAsync(CancellationToken cancellationToken = default) =>
+        await Context.Patients
             .AsNoTracking()
-            .Where(a => a.PatientId == patientId)
-            .Select(a => a.Doctor!)
-            .OrderBy(d => d.DoctorName)
+            .OrderBy(p => p.FullName)
             .ToListAsync(cancellationToken);
-    }
 
-    public async Task<bool> AssignDoctorAsync(Guid patientId, Guid doctorId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Patient>> SearchAsync(
+        PatientSearchCriteria criteria,
+        CancellationToken cancellationToken = default)
     {
-        await using var context = await CreateContextAsync(cancellationToken);
-        var assigned = await context.PatientDoctors
-            .AnyAsync(a => a.PatientId == patientId && a.DoctorId == doctorId, cancellationToken);
-        if (assigned)
+        var patientId = criteria.PatientId;
+        var fullName = criteria.FullName?.Trim();
+        var birthName = criteria.BirthName?.Trim();
+
+        if (string.IsNullOrWhiteSpace(patientId)
+            && string.IsNullOrEmpty(fullName)
+            && string.IsNullOrEmpty(birthName))
         {
-            return false;
+            throw new ArgumentException("At least one search criterion is required.", nameof(criteria));
         }
 
-        context.PatientDoctors.Add(new PatientDoctor
+        var query = Context.Patients.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(patientId))
         {
-            PatientId = patientId,
-            DoctorId = doctorId,
-            AssignedAt = timeProvider.GetUtcNow()
-        });
-        await context.SaveChangesAsync(cancellationToken);
-        return true;
-    }
+            query = query.Where(p => p.PatientId == patientId);
+        }
 
-    public async Task<bool> UnassignDoctorAsync(Guid patientId, Guid doctorId, CancellationToken cancellationToken = default)
-    {
-        await using var context = await CreateContextAsync(cancellationToken);
-        var deleted = await context.PatientDoctors
-            .Where(a => a.PatientId == patientId && a.DoctorId == doctorId)
-            .ExecuteDeleteAsync(cancellationToken);
-        return deleted > 0;
+        if (!string.IsNullOrEmpty(fullName))
+        {
+            query = query.Where(p => p.FullName == fullName);
+        }
+
+        if (!string.IsNullOrEmpty(birthName))
+        {
+            query = query.Where(p => p.BirthName == birthName);
+        }
+
+        return await query.OrderBy(p => p.FullName).ToListAsync(cancellationToken);
     }
 }

@@ -16,16 +16,12 @@ public static class AgentsInfrastructureModule
 {
     public static TBuilder AddAgentsInfrastructure<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
-        // Aspire injects "Endpoint=http://host:port;Model=llama3.2" for the referenced model resource.
-        var connection = new DbConnectionStringBuilder
-        {
-            ConnectionString = builder.Configuration.GetConnectionString(ServiceNames.Llama)
-                ?? throw new InvalidOperationException($"Connection string '{ServiceNames.Llama}' is missing.")
-        };
-        var endpoint = new Uri((string)connection["Endpoint"]);
-        var model = connection.TryGetValue("Model", out var m) ? (string)m : ModelNames.Llama32;
+        var chat = GetOllamaModel(builder.Configuration, ServiceNames.Llama, ModelNames.Llama32);
+        builder.Services.AddSingleton<IChatClient>(_ => new OllamaApiClient(chat.Endpoint, chat.Model));
 
-        builder.Services.AddSingleton<IChatClient>(_ => new OllamaApiClient(endpoint, model));
+        var embedding = GetOllamaModel(builder.Configuration, ServiceNames.Embedding, ModelNames.NomicEmbedText);
+        builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
+            _ => new OllamaApiClient(embedding.Endpoint, embedding.Model));
 
         builder.Services.AddAIAgent(PatientVitalsAgent.Name, (sp, key) =>
             sp.GetRequiredService<IChatClient>().AsAIAgent(
@@ -36,5 +32,21 @@ public static class AgentsInfrastructureModule
         builder.AddPatientPersistence();
 
         return builder;
+    }
+
+    // Aspire injects "Endpoint=http://host:port;Model=llama3.2" for the referenced model resource.
+    private static (Uri Endpoint, string Model) GetOllamaModel(
+        IConfiguration configuration,
+        string connectionName,
+        string defaultModel)
+    {
+        var connection = new DbConnectionStringBuilder
+        {
+            ConnectionString = configuration.GetConnectionString(connectionName)
+                ?? throw new InvalidOperationException($"Connection string '{connectionName}' is missing.")
+        };
+        var model = connection.TryGetValue("Model", out var m) ? (string)m : defaultModel;
+
+        return (new Uri((string)connection["Endpoint"]), model);
     }
 }

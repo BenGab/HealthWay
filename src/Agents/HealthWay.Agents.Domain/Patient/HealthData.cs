@@ -5,7 +5,7 @@ public sealed class HealthData
 {
     public Guid HealthDataId { get; init; } = Guid.CreateVersion7();
 
-    public Guid PatientId { get; init; }
+    public required string PatientId { get; init; }
 
     public DateTimeOffset MeasuredAt { get; init; }
 

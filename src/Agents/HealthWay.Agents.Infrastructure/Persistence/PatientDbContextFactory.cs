@@ -10,7 +10,7 @@ internal sealed class PatientDbContextFactory : IDesignTimeDbContextFactory<Pati
     {
         // No connection string: adding migrations needs none, and "database update" takes --connection.
         var builder = new DbContextOptionsBuilder<PatientDbContext>();
-        builder.UseNpgsql().UsePatientSeeding();
+        builder.UseNpgsql();
 
         return new PatientDbContext(builder.Options);
     }

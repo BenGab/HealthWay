@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace HealthWay.Agents.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(PatientDbContext))]
-    [Migration("20261128102828_InitialPatientSchema")]
+    [Migration("20261129215152_InitialPatientSchema")]
     partial class InitialPatientSchema
     {
         /// <inheritdoc />
@@ -26,21 +26,39 @@ namespace HealthWay.Agents.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("HealthWay.Agents.Domain.Doctor", b =>
+            modelBuilder.Entity("HealthWay.Agents.Domain.Complaint", b =>
                 {
-                    b.Property<Guid>("DoctorId")
+                    b.Property<Guid>("ComplaintId")
                         .HasColumnType("uuid")
-                        .HasColumnName("doctor_id");
+                        .HasColumnName("complaint_id");
 
-                    b.Property<string>("DoctorName")
+                    b.Property<Guid>("HealthDataId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("health_data_id");
+
+                    b.Property<string>("PatientId")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("doctor_name");
+                        .HasColumnType("character varying(9)")
+                        .HasColumnName("patient_id");
 
-                    b.HasKey("DoctorId");
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
 
-                    b.ToTable("doctor", (string)null);
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("text");
+
+                    b.HasKey("ComplaintId");
+
+                    b.HasIndex("HealthDataId");
+
+                    b.HasIndex("PatientId", "RecordedAt")
+                        .IsDescending(false, true);
+
+                    b.ToTable("complaint", (string)null);
                 });
 
             modelBuilder.Entity("HealthWay.Agents.Domain.HealthData", b =>
@@ -62,8 +80,9 @@ namespace HealthWay.Agents.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("measured_at");
 
-                    b.Property<Guid>("PatientId")
-                        .HasColumnType("uuid")
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasColumnType("character varying(9)")
                         .HasColumnName("patient_id");
 
                     b.ComplexProperty(typeof(Dictionary<string, object>), "BloodPressure", "HealthWay.Agents.Domain.HealthData.BloodPressure#BloodPressure", b1 =>
@@ -89,44 +108,53 @@ namespace HealthWay.Agents.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("HealthWay.Agents.Domain.Patient", b =>
                 {
-                    b.Property<Guid>("PatientId")
-                        .HasColumnType("uuid")
+                    b.Property<string>("PatientId")
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)")
                         .HasColumnName("patient_id");
+
+                    b.Property<string>("BirthName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("birth_name");
 
                     b.Property<string>("Description")
                         .HasColumnType("text")
                         .HasColumnName("description");
 
-                    b.Property<string>("PatientName")
+                    b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
-                        .HasColumnName("patient_name");
+                        .HasColumnName("full_name");
 
                     b.HasKey("PatientId");
+
+                    b.HasIndex("BirthName");
+
+                    b.HasIndex("FullName");
 
                     b.ToTable("patient", (string)null);
                 });
 
-            modelBuilder.Entity("HealthWay.Agents.Domain.PatientDoctor", b =>
+            modelBuilder.Entity("HealthWay.Agents.Domain.Complaint", b =>
                 {
-                    b.Property<Guid>("PatientId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("patient_id");
+                    b.HasOne("HealthWay.Agents.Domain.HealthData", "HealthData")
+                        .WithMany()
+                        .HasForeignKey("HealthDataId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.Property<Guid>("DoctorId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("doctor_id");
+                    b.HasOne("HealthWay.Agents.Domain.Patient", "Patient")
+                        .WithMany("Complaints")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.Property<DateTimeOffset>("AssignedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("assigned_at");
+                    b.Navigation("HealthData");
 
-                    b.HasKey("PatientId", "DoctorId");
-
-                    b.HasIndex("DoctorId");
-
-                    b.ToTable("patient_doctor", (string)null);
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("HealthWay.Agents.Domain.HealthData", b =>
@@ -140,33 +168,9 @@ namespace HealthWay.Agents.Infrastructure.Persistence.Migrations
                     b.Navigation("Patient");
                 });
 
-            modelBuilder.Entity("HealthWay.Agents.Domain.PatientDoctor", b =>
-                {
-                    b.HasOne("HealthWay.Agents.Domain.Doctor", "Doctor")
-                        .WithMany("PatientAssignments")
-                        .HasForeignKey("DoctorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("HealthWay.Agents.Domain.Patient", "Patient")
-                        .WithMany("DoctorAssignments")
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Doctor");
-
-                    b.Navigation("Patient");
-                });
-
-            modelBuilder.Entity("HealthWay.Agents.Domain.Doctor", b =>
-                {
-                    b.Navigation("PatientAssignments");
-                });
-
             modelBuilder.Entity("HealthWay.Agents.Domain.Patient", b =>
                 {
-                    b.Navigation("DoctorAssignments");
+                    b.Navigation("Complaints");
 
                     b.Navigation("HealthData");
                 });

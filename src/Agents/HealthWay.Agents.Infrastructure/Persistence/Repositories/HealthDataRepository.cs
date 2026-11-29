@@ -4,21 +4,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HealthWay.Agents.Infrastructure.Persistence.Repositories;
 
-internal sealed class HealthDataRepository(IDbContextFactory<PatientDbContext> contextFactory)
-    : Repository<HealthData>(contextFactory), IHealthDataRepository
+internal sealed class HealthDataRepository(PatientDbContext context)
+    : Repository<HealthData, Guid>(context), IHealthDataRepository
 {
-    public async Task<HealthData?> GetLatestAsync(Guid patientId, CancellationToken cancellationToken = default)
-    {
-        await using var context = await CreateContextAsync(cancellationToken);
-        return await context.HealthData
+    public Task<HealthData?> GetLatestAsync(string patientId, CancellationToken cancellationToken = default) =>
+        Context.HealthData
             .AsNoTracking()
             .Where(h => h.PatientId == patientId)
             .OrderByDescending(h => h.MeasuredAt)
             .FirstOrDefaultAsync(cancellationToken);
-    }
 
     public async Task<IReadOnlyList<HealthData>> ListByPatientAsync(
-        Guid patientId,
+        string patientId,
         DateTimeOffset from,
         DateTimeOffset to,
         CancellationToken cancellationToken = default)
@@ -27,8 +24,7 @@ internal sealed class HealthDataRepository(IDbContextFactory<PatientDbContext> c
         var fromUtc = from.ToUniversalTime();
         var toUtc = to.ToUniversalTime();
 
-        await using var context = await CreateContextAsync(cancellationToken);
-        return await context.HealthData
+        return await Context.HealthData
             .AsNoTracking()
             .Where(h => h.PatientId == patientId && h.MeasuredAt >= fromUtc && h.MeasuredAt < toUtc)
             .OrderByDescending(h => h.MeasuredAt)

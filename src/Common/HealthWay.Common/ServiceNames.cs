@@ -6,6 +6,7 @@ public static class ServiceNames
     public const string Console = "healthway-agents-console";
     public const string Ollama = "ollama";
     public const string Llama = "llama3-2";
+    public const string Embedding = "embedding";
     public const string Postgres = "postgres";
     public const string PatientDb = "patient-db";
     public const string PatientVector = "patient-vector";
@@ -21,6 +22,7 @@ public static class DatabaseNames
 public static class ModelNames
 {
     public const string Llama32 = "llama3.2";
+    public const string NomicEmbedText = "nomic-embed-text";
 }
 
 /// <summary>Names of Aspire resource commands.</summary>

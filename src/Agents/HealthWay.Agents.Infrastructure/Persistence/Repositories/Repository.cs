@@ -1,25 +1,15 @@
 using HealthWay.Agents.Application.Persistence;
-using Microsoft.EntityFrameworkCore;
 
 namespace HealthWay.Agents.Infrastructure.Persistence.Repositories;
 
-/// <summary>Base repository that uses a new context for every operation.</summary>
-internal abstract class Repository<TEntity>(IDbContextFactory<PatientDbContext> contextFactory)
-    : IRepository<TEntity> where TEntity : class
+/// <summary>Base repository over the context of a unit of work, which saves the changes.</summary>
+internal abstract class Repository<TEntity, TKey>(PatientDbContext context)
+    : IRepository<TEntity, TKey> where TEntity : class where TKey : notnull
 {
-    protected Task<PatientDbContext> CreateContextAsync(CancellationToken cancellationToken) =>
-        contextFactory.CreateDbContextAsync(cancellationToken);
+    protected PatientDbContext Context { get; } = context;
 
-    public async Task<TEntity?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-    {
-        await using var context = await CreateContextAsync(cancellationToken);
-        return await context.Set<TEntity>().FindAsync([id], cancellationToken);
-    }
+    public async Task<TEntity?> GetByIdAsync(TKey id, CancellationToken cancellationToken = default) =>
+        await Context.Set<TEntity>().FindAsync([id], cancellationToken);
 
-    public async Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)
-    {
-        await using var context = await CreateContextAsync(cancellationToken);
-        context.Set<TEntity>().Add(entity);
-        await context.SaveChangesAsync(cancellationToken);
-    }
+    public void Add(TEntity entity) => Context.Set<TEntity>().Add(entity);
 }
