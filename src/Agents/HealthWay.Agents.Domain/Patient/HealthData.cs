@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace HealthWay.Agents.Domain;
 
 /// <summary>One measurement of a patient's vital signs.</summary>
@@ -15,5 +17,6 @@ public sealed class HealthData
 
     public decimal BloodGlucoseMmolPerL { get; init; }
 
+    [JsonIgnore]
     public Patient? Patient { get; init; }
 }

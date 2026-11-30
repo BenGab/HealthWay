@@ -42,6 +42,12 @@ namespace HealthWay.Agents.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("recorded_at");
 
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("severity");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasMaxLength(4000)

@@ -21,32 +21,37 @@ public sealed class PatientTools(IMessageBus bus)
     }
 
     [Description(
-        "Registers a new patient with a complaint and the vital signs measured now. " +
+        "Registers a new patient, without a complaint. " +
         "If the patient already exists, nothing is saved and the stored patient data is returned.")]
-    public Task<RegisterPatientResponse> RegisterPatientWithComplaintAsync(
+    public Task<RegisterPatientResponse> RegisterPatientAsync(
         [Description("The uuid of the patient: the 9 digit health insurance number.")] string patientUuid,
         [Description("Full name of the patient.")] string fullName,
         [Description("Birth name of the patient.")] string birthName,
+        [Description("Optional note about the patient.")] string? description = null,
+        CancellationToken cancellationToken = default) =>
+        bus.InvokeAsync<RegisterPatientResponse>(
+            new RegisterPatientCommand(patientUuid, fullName, birthName, description),
+            cancellationToken);
+
+    [Description("Records a complaint of a registered patient, with the vital signs measured now.")]
+    public Task<RegisterComplaintResponse> RegisterComplaintAsync(
+        [Description("The uuid of the patient, as returned by FindPatient.")] string patientUuid,
         [Description("The complaint (symptoms), in English.")] string complaint,
         [Description("Severity of the complaint: low, moderate, high or critical.")] string severity,
         [Description("Systolic (upper) blood pressure in mmHg.")] int systolicMmHg,
         [Description("Diastolic (lower) blood pressure in mmHg.")] int diastolicMmHg,
         [Description("Heart rate in beats per minute.")] int heartRateBpm,
         [Description("Blood glucose concentration in mmol/L.")] decimal bloodGlucoseMmolPerL,
-        [Description("Optional note about the patient.")] string? description = null,
         CancellationToken cancellationToken = default) =>
-        bus.InvokeAsync<RegisterPatientResponse>(
-            new RegisterPatientWithComplaintCommand(
+        bus.InvokeAsync<RegisterComplaintResponse>(
+            new RegisterComplaintCommand(
                 patientUuid,
-                fullName,
-                birthName,
                 complaint,
                 severity,
                 systolicMmHg,
                 diastolicMmHg,
                 heartRateBpm,
-                bloodGlucoseMmolPerL,
-                description),
+                bloodGlucoseMmolPerL),
             cancellationToken);
 
     [Description(

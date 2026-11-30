@@ -3,19 +3,16 @@ using HealthWay.Agents.Domain;
 
 namespace HealthWay.Agents.Application.Patients.Commands;
 
-/// <summary>Validates a <see cref="RegisterPatientWithComplaintCommand"/>.</summary>
-public sealed class RegisterPatientWithComplaintValidator : AbstractValidator<RegisterPatientWithComplaintCommand>
+/// <summary>Validates a <see cref="RegisterComplaintCommand"/>.</summary>
+public sealed class RegisterComplaintValidator : AbstractValidator<RegisterComplaintCommand>
 {
-    private const int NameMaxLength = 200;
     private const int ComplaintMaxLength = 4000;
     private const int SeverityMaxLength = 20;
 
-    public RegisterPatientWithComplaintValidator(IValidator<PatientVitals> vitalsValidator)
+    public RegisterComplaintValidator(IValidator<PatientVitals> vitalsValidator)
     {
         RuleFor(x => x.PatientId).NotEmpty().Length(Patient.PatientIdLength);
 
-        RuleFor(x => x.FullName).NotEmpty().MaximumLength(NameMaxLength);
-        RuleFor(x => x.BirthName).NotEmpty().MaximumLength(NameMaxLength);
         RuleFor(x => x.Complaint).NotEmpty().MaximumLength(ComplaintMaxLength);
         RuleFor(x => x.Severity).NotEmpty().MaximumLength(SeverityMaxLength);
 

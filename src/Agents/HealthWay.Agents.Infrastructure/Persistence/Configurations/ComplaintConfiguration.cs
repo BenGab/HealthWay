@@ -16,6 +16,7 @@ internal sealed class ComplaintConfiguration : IEntityTypeConfiguration<Complain
         builder.Property(x => x.PatientId).HasColumnName("patient_id");
         builder.Property(x => x.HealthDataId).HasColumnName("health_data_id");
         builder.Property(x => x.Text).HasColumnName("text").HasMaxLength(4000);
+        builder.Property(x => x.Severity).HasColumnName("severity").HasMaxLength(20);
         builder.Property(x => x.RecordedAt).HasColumnName("recorded_at");
 
         builder.HasOne(x => x.Patient)

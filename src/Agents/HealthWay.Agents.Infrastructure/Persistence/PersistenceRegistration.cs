@@ -56,7 +56,8 @@ internal static class PersistenceRegistration
 
             // Only explicit handlers: by convention AskAgentHandler would be taken for a message handler too.
             options.Discovery.DisableConventionalDiscovery()
-                .IncludeType<RegisterPatientWithComplaintHandler>()
+                .IncludeType<RegisterPatientHandler>()
+                .IncludeType<RegisterComplaintHandler>()
                 .IncludeType<FindPatientHandler>()
                 .IncludeType<SearchPatientInMemoryHandler>()
                 .IncludeType<ComplaintRecordedHandler>();
@@ -65,7 +66,7 @@ internal static class PersistenceRegistration
             options.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
 
             // Only complaint indexing goes through the outbox: the durable queue stores its envelope in the same
-            // transaction as the registration. Other messages keep the in-memory defaults.
+            // transaction as the complaint. Other messages keep the in-memory defaults.
             options.LocalQueueFor<ComplaintRecorded>().UseDurableInbox();
             options.Policies.Add<ComplaintIndexingPolicy>();
         });
