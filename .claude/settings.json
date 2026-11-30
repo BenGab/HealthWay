@@ -14,7 +14,13 @@
       "Bash(curl -s https://api.nuget.org/v3-flatcontainer/wolverinefx/index.json)",
       "Bash(curl -s https://api.nuget.org/v3-flatcontainer/microsoft.extensions.ai.abstractions/index.json)",
       "Bash(git push *)",
-      "Bash(curl -s https://api.nuget.org/v3-flatcontainer/npgsql.entityframeworkcore.postgresql/index.json)"
+      "Bash(curl -s https://api.nuget.org/v3-flatcontainer/npgsql.entityframeworkcore.postgresql/index.json)",
+      "Bash(git switch *)",
+      "Bash(git commit *)",
+      "Bash(git fetch *)",
+      "Bash(git merge *)",
+      "mcp__claude_ai_Context7__query-docs",
+      "Bash(docker info *)"
     ]
   }
 }
