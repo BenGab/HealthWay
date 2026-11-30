@@ -18,12 +18,9 @@ internal sealed class PatientRepository(PatientDbContext context)
         CancellationToken cancellationToken = default)
     {
         var patientId = criteria.PatientId;
-        var fullName = criteria.FullName?.Trim();
-        var birthName = criteria.BirthName?.Trim();
+        var name = criteria.Name?.Trim();
 
-        if (string.IsNullOrWhiteSpace(patientId)
-            && string.IsNullOrEmpty(fullName)
-            && string.IsNullOrEmpty(birthName))
+        if (string.IsNullOrWhiteSpace(patientId) && string.IsNullOrEmpty(name))
         {
             throw new ArgumentException("At least one search criterion is required.", nameof(criteria));
         }
@@ -34,14 +31,12 @@ internal sealed class PatientRepository(PatientDbContext context)
             query = query.Where(p => p.PatientId == patientId);
         }
 
-        if (!string.IsNullOrEmpty(fullName))
+        if (!string.IsNullOrEmpty(name))
         {
-            query = query.Where(p => p.FullName == fullName);
-        }
-
-        if (!string.IsNullOrEmpty(birthName))
-        {
-            query = query.Where(p => p.BirthName == birthName);
+            // Without wildcards ILIKE is a case-insensitive equality; the input must not add any.
+            var pattern = name.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
+            query = query.Where(p =>
+                EF.Functions.ILike(p.FullName, pattern, @"\") || EF.Functions.ILike(p.BirthName, pattern, @"\"));
         }
 
         return await query.OrderBy(p => p.FullName).ToListAsync(cancellationToken);

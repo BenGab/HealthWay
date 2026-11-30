@@ -24,7 +24,8 @@ internal sealed class ComplaintVectorRepository(
 
     private const string PatientIdKey = "patient_id";
     private const string HealthDataIdKey = "health_data_id";
-    private const string TextKey = "text";
+    private const string TextKey = "clinical_text";
+    private const string SeverityKey = "severity";
     private const string RecordedAtKey = "recorded_at";
     private const string SystolicKey = "systolic_mm_hg";
     private const string DiastolicKey = "diastolic_mm_hg";
@@ -46,6 +47,7 @@ internal sealed class ComplaintVectorRepository(
                 [PatientIdKey] = document.PatientId,
                 [HealthDataIdKey] = document.HealthDataId.ToString(),
                 [TextKey] = document.Text,
+                [SeverityKey] = document.Severity,
                 [RecordedAtKey] = document.RecordedAt.ToString("O", CultureInfo.InvariantCulture),
                 [SystolicKey] = document.BloodPressure.SystolicMmHg,
                 [DiastolicKey] = document.BloodPressure.DiastolicMmHg,
@@ -97,6 +99,11 @@ internal sealed class ComplaintVectorRepository(
             filter.Must.Add(MatchKeyword(PatientIdKey, criteria.PatientId));
         }
 
+        if (criteria.RecordedFrom is { } recordedFrom)
+        {
+            filter.Must.Add(DatetimeRange(RecordedAtKey, gte: recordedFrom.UtcDateTime));
+        }
+
         AddRange(SystolicKey, criteria.SystolicMmHg?.Min, criteria.SystolicMmHg?.Max);
         AddRange(DiastolicKey, criteria.DiastolicMmHg?.Min, criteria.DiastolicMmHg?.Max);
         AddRange(HeartRateKey, criteria.HeartRateBpm?.Min, criteria.HeartRateBpm?.Max);
@@ -122,6 +129,7 @@ internal sealed class ComplaintVectorRepository(
             payload[PatientIdKey].StringValue,
             Guid.Parse(payload[HealthDataIdKey].StringValue),
             payload[TextKey].StringValue,
+            payload[SeverityKey].StringValue,
             DateTimeOffset.Parse(payload[RecordedAtKey].StringValue, CultureInfo.InvariantCulture),
             new BloodPressure(
                 (int)payload[SystolicKey].IntegerValue,
@@ -162,6 +170,7 @@ internal sealed class ComplaintVectorRepository(
         (string Key, PayloadSchemaType Type)[] indexes =
         [
             (PatientIdKey, PayloadSchemaType.Keyword),
+            (RecordedAtKey, PayloadSchemaType.Datetime),
             (SystolicKey, PayloadSchemaType.Integer),
             (DiastolicKey, PayloadSchemaType.Integer),
             (HeartRateKey, PayloadSchemaType.Integer),

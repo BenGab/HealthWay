@@ -8,6 +8,7 @@ public sealed record ValueRange<T>(T Min, T Max) where T : struct;
 /// <summary>Filters of a complaint search; <c>null</c> or blank filters are not applied.</summary>
 /// <param name="Query">English free text describing the symptoms.</param>
 /// <param name="PatientId">Health insurance number.</param>
+/// <param name="RecordedFrom">Oldest recording time to include.</param>
 public sealed record ComplaintSearchCriteria(
     string? Query = null,
     string? PatientId = null,
@@ -15,7 +16,8 @@ public sealed record ComplaintSearchCriteria(
     ValueRange<int>? DiastolicMmHg = null,
     ValueRange<int>? HeartRateBpm = null,
     ValueRange<decimal>? BloodGlucoseMmolPerL = null,
-    int Limit = 10)
+    int Limit = 10,
+    DateTimeOffset? RecordedFrom = null)
 {
     private const int PressureTolerance = 10;
     private const int HeartRateTolerance = 10;

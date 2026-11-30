@@ -8,6 +8,7 @@ public sealed record ComplaintDocument(
     string PatientId,
     Guid HealthDataId,
     string Text,
+    string Severity,
     DateTimeOffset RecordedAt,
     BloodPressure BloodPressure,
     int HeartRateBpm,

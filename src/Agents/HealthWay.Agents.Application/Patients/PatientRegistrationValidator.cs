@@ -8,6 +8,7 @@ public sealed class PatientRegistrationValidator : AbstractValidator<PatientRegi
 {
     private const int NameMaxLength = 200;
     private const int ComplaintMaxLength = 4000;
+    private const int SeverityMaxLength = 20;
 
     public PatientRegistrationValidator(IValidator<PatientVitals> vitalsValidator)
     {
@@ -16,6 +17,7 @@ public sealed class PatientRegistrationValidator : AbstractValidator<PatientRegi
         RuleFor(x => x.FullName).NotEmpty().MaximumLength(NameMaxLength);
         RuleFor(x => x.BirthName).NotEmpty().MaximumLength(NameMaxLength);
         RuleFor(x => x.Complaint).NotEmpty().MaximumLength(ComplaintMaxLength);
+        RuleFor(x => x.Severity).NotEmpty().MaximumLength(SeverityMaxLength);
 
         RuleFor(x => x).CustomAsync(async (registration, context, cancellationToken) =>
         {

@@ -29,6 +29,7 @@ public sealed class IndexComplaintHandler(
                 complaint.PatientId,
                 complaint.HealthDataId,
                 complaint.Text,
+                message.Severity,
                 complaint.RecordedAt,
                 healthData.BloodPressure,
                 healthData.HeartRateBpm,

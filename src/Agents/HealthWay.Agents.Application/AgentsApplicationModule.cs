@@ -14,8 +14,8 @@ public static class AgentsApplicationModule
         builder.Services.AddTransient<AskAgentHandler>();
         builder.Services.AddSingleton<IAgentSessionProvider, AgentSessionProvider>();
         builder.Services.TryAddSingleton(TimeProvider.System);
-        builder.Services.AddTransient<IPatientVitalService, PatientVitalService>();
         builder.Services.AddTransient<PatientService>();
+        builder.Services.AddTransient<PatientTools>();
         // Singletons (they are stateless), so that services resolved from the root provider can use them.
         builder.Services.AddValidatorsFromAssemblyContaining<PatientVitalsValidator>(ServiceLifetime.Singleton);
         return builder;

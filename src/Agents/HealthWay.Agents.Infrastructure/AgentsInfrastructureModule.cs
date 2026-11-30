@@ -1,6 +1,6 @@
 using System.Data.Common;
 using HealthWay.Agents.Application.Chat;
-using HealthWay.Agents.Application.PatientVital;
+using HealthWay.Agents.Application.Patients;
 using HealthWay.Agents.Infrastructure.Persistence;
 using HealthWay.Common;
 using Microsoft.Agents.AI;
@@ -27,7 +27,7 @@ public static class AgentsInfrastructureModule
             sp.GetRequiredService<IChatClient>().AsAIAgent(
                 instructions: PatientVitalsAgent.Instructions,
                 name: key, // must equal the registration key
-                tools: PatientVitalsAgent.CreateTools(sp.GetRequiredService<IPatientVitalService>())));
+                tools: PatientVitalsAgent.CreateTools(sp.GetRequiredService<PatientTools>())));
 
         builder.AddPatientPersistence();
 

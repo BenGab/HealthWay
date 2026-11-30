@@ -8,10 +8,18 @@ public sealed record PatientRegistration(
     string FullName,
     string BirthName,
     string Complaint,
+    string Severity,
     DateTimeOffset MeasuredAt,
     BloodPressure BloodPressure,
     int HeartRateBpm,
     decimal BloodGlucoseMmolPerL,
     string? Description = null);
 
-public sealed record PatientRegistrationResult(string PatientId, Guid HealthDataId, Guid ComplaintId);
+/// <summary>The stored patient. <c>ComplaintId</c> is <c>null</c> if nothing was written.</summary>
+public sealed record PatientRegistrationResult(
+    bool AlreadyExists,
+    string PatientId,
+    string FullName,
+    string BirthName,
+    string? Description,
+    Guid? ComplaintId);
