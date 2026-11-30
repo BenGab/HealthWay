@@ -1,6 +1,7 @@
 using HealthWay.Agents.Application.Patients;
 using HealthWay.Agents.Application.Persistence;
 using HealthWay.Common;
+using JasperFx;
 using JasperFx.CodeGeneration.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -9,14 +10,13 @@ using Microsoft.Extensions.Hosting;
 using Npgsql;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
-using Wolverine.ErrorHandling;
 using Wolverine.Postgresql;
 
 namespace HealthWay.Agents.Infrastructure.Persistence;
 
 internal static class PersistenceRegistration
 {
-    /// <summary>PostgreSQL schema of the outbox tables, which Wolverine creates itself on startup.</summary>
+    /// <summary>PostgreSQL schema of the outbox tables, which an EF Core migration creates.</summary>
     private const string MessagingSchema = "wolverine";
 
     public static IHostApplicationBuilder AddPatientPersistence(this IHostApplicationBuilder builder)
@@ -47,8 +47,10 @@ internal static class PersistenceRegistration
 
             options.PersistMessagesWithPostgresql(connectionString, MessagingSchema);
             options.UseEntityFrameworkCoreTransactions();
-            options.Policies.UseDurableLocalQueues();
             options.Durability.Mode = DurabilityMode.Solo;
+
+            // The application never changes the schema.
+            options.AutoBuildMessageStorageOnStartup = AutoCreate.None;
 
             // Only explicit handlers: by convention AskAgentHandler would be taken for a message handler too.
             options.Discovery.DisableConventionalDiscovery()
@@ -57,14 +59,10 @@ internal static class PersistenceRegistration
             // Qdrant and Ollama clients are registered through factories, and the repositories are internal.
             options.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
 
-            // Indexing needs Ollama and Qdrant. After the last attempt the message moves to the dead letter table.
-            options.Policies.OnAnyException()
-                .RetryWithCooldown(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(5))
-                .Then.ScheduleRetry(
-                    TimeSpan.FromSeconds(30),
-                    TimeSpan.FromMinutes(2),
-                    TimeSpan.FromMinutes(10),
-                    TimeSpan.FromHours(1));
+            // Only complaint indexing goes through the outbox: the durable queue stores its envelope in the same
+            // transaction as the registration. Other messages keep the in-memory defaults.
+            options.LocalQueueFor<ComplaintRecorded>().UseDurableInbox();
+            options.Policies.Add<ComplaintIndexingPolicy>();
         });
     }
 }

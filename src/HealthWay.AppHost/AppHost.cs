@@ -20,7 +20,7 @@ var patientDb = postgres.AddDatabase(ServiceNames.PatientDb, DatabaseNames.Patie
 var patientVector = builder.AddQdrant(ServiceNames.PatientVector)
     .WithDataVolume();
 
-builder.AddSolutionProject(ServiceNames.Console, ProjectNames.Console)
+var console = builder.AddSolutionProject(ServiceNames.Console, ProjectNames.Console)
     .WithReference(llama)
     .WaitFor(llama)
     .WithReference(embedding)
@@ -30,5 +30,15 @@ builder.AddSolutionProject(ServiceNames.Console, ProjectNames.Console)
     .WithReference(patientVector)
     .WaitFor(patientVector)
     .WithTerminal();
+
+// The schema changes only on request: "Update Database" on this resource in the dashboard.
+console
+    .AddEFMigrations(
+        ServiceNames.PatientMigrations,
+        "HealthWay.Agents.Infrastructure.Persistence.PatientDbContext",
+        tool => tool.WithToolVersion("10.0.15")) // same version as dotnet-tools.json
+    .WithMigrationsProject(SolutionProjectCatalog.GetPath(ProjectNames.Infrastructure))
+    .WithMigrationOutputDirectory("Persistence/Migrations")
+    .WithMigrationNamespace("HealthWay.Agents.Infrastructure.Persistence.Migrations");
 
 builder.Build().Run();

@@ -10,6 +10,7 @@ public static class ServiceNames
     public const string Postgres = "postgres";
     public const string PatientDb = "patient-db";
     public const string PatientVector = "patient-vector";
+    public const string PatientMigrations = "patient-migrations";
 }
 
 /// <summary>PostgreSQL database names.</summary>
@@ -35,4 +36,5 @@ public static class CommandNames
 public static class ProjectNames
 {
     public const string Console = "HealthWay.Agents.Console";
+    public const string Infrastructure = "HealthWay.Agents.Infrastructure";
 }

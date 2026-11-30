@@ -11,6 +11,9 @@ var builder = Host.CreateApplicationBuilder(args)
 
 using var host = builder.Build();
 
+// Starts the Wolverine runtime, which delivers and retries the outbox messages.
+await host.StartAsync();
+
 var handler = host.Services.GetRequiredService<AskAgentHandler>();
 var sessions = host.Services.GetRequiredService<IAgentSessionProvider>();
 var agentSession = await sessions.CreateAsync();
@@ -43,3 +46,5 @@ while (true)
     AnsiConsole.MarkupLineInterpolated($"[green]Answer:[/] {response.Answer}");
     AnsiConsole.WriteLine();
 }
+
+await host.StopAsync();
