@@ -14,8 +14,11 @@ using var host = builder.Build();
 // Starts the Wolverine runtime, which delivers and retries the outbox messages.
 await host.StartAsync();
 
-var handler = host.Services.GetRequiredService<AskAgentHandler>();
-var sessions = host.Services.GetRequiredService<IAgentSessionProvider>();
+// One scope for the console session: the agent and its tools are scoped services.
+await using var scope = host.Services.CreateAsyncScope();
+
+var handler = scope.ServiceProvider.GetRequiredService<AskAgentHandler>();
+var sessions = scope.ServiceProvider.GetRequiredService<IAgentSessionProvider>();
 var agentSession = await sessions.CreateAsync();
 
 var health = await host.Services.GetRequiredService<HealthCheckService>().CheckHealthAsync();

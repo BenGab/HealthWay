@@ -1,13 +1,13 @@
 using HealthWay.Agents.Application.Persistence;
 using Microsoft.Extensions.Logging;
 
-namespace HealthWay.Agents.Application.Patients;
+namespace HealthWay.Agents.Application.Patients.Events;
 
 /// <summary>Copies a committed complaint into the search index. Safe to run more than once.</summary>
-public sealed class IndexComplaintHandler(
+public sealed class ComplaintRecordedHandler(
     IUnitOfWorkFactory unitOfWorkFactory,
     IComplaintVectorRepository vectorRepository,
-    ILogger<IndexComplaintHandler> logger)
+    ILogger<ComplaintRecordedHandler> logger)
 {
     public async Task HandleAsync(ComplaintRecorded message, CancellationToken cancellationToken)
     {

@@ -27,7 +27,9 @@ public static class AgentsInfrastructureModule
             sp.GetRequiredService<IChatClient>().AsAIAgent(
                 instructions: PatientVitalsAgent.Instructions,
                 name: key, // must equal the registration key
-                tools: PatientVitalsAgent.CreateTools(sp.GetRequiredService<PatientTools>())));
+                tools: PatientVitalsAgent.CreateTools(sp.GetRequiredService<PatientTools>())),
+            // Scoped, because the tools use the scoped IMessageBus.
+            ServiceLifetime.Scoped);
 
         builder.AddPatientPersistence();
 

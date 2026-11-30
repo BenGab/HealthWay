@@ -1,16 +1,16 @@
 using FluentValidation;
 using HealthWay.Agents.Domain;
 
-namespace HealthWay.Agents.Application.Patients;
+namespace HealthWay.Agents.Application.Patients.Commands;
 
-/// <summary>Validates a <see cref="PatientRegistration"/>.</summary>
-public sealed class PatientRegistrationValidator : AbstractValidator<PatientRegistration>
+/// <summary>Validates a <see cref="RegisterPatientWithComplaintCommand"/>.</summary>
+public sealed class RegisterPatientWithComplaintValidator : AbstractValidator<RegisterPatientWithComplaintCommand>
 {
     private const int NameMaxLength = 200;
     private const int ComplaintMaxLength = 4000;
     private const int SeverityMaxLength = 20;
 
-    public PatientRegistrationValidator(IValidator<PatientVitals> vitalsValidator)
+    public RegisterPatientWithComplaintValidator(IValidator<PatientVitals> vitalsValidator)
     {
         RuleFor(x => x.PatientId).NotEmpty().Length(Patient.PatientIdLength);
 
@@ -19,14 +19,14 @@ public sealed class PatientRegistrationValidator : AbstractValidator<PatientRegi
         RuleFor(x => x.Complaint).NotEmpty().MaximumLength(ComplaintMaxLength);
         RuleFor(x => x.Severity).NotEmpty().MaximumLength(SeverityMaxLength);
 
-        RuleFor(x => x).CustomAsync(async (registration, context, cancellationToken) =>
+        RuleFor(x => x).CustomAsync(async (command, context, cancellationToken) =>
         {
             var vitals = new PatientVitals(
-                registration.PatientId,
-                registration.MeasuredAt,
-                registration.BloodPressure,
-                registration.HeartRateBpm,
-                registration.BloodGlucoseMmolPerL);
+                command.PatientId,
+                command.MeasuredAt.GetValueOrDefault(),
+                new BloodPressure(command.SystolicMmHg, command.DiastolicMmHg),
+                command.HeartRateBpm,
+                command.BloodGlucoseMmolPerL);
 
             var result = await vitalsValidator.ValidateAsync(vitals, cancellationToken);
             // The patient id is already validated above.

@@ -12,11 +12,10 @@ public static class AgentsApplicationModule
     public static TBuilder AddAgentsApplication<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         builder.Services.AddTransient<AskAgentHandler>();
-        builder.Services.AddSingleton<IAgentSessionProvider, AgentSessionProvider>();
+        builder.Services.AddScoped<IAgentSessionProvider, AgentSessionProvider>();
         builder.Services.TryAddSingleton(TimeProvider.System);
-        builder.Services.AddTransient<PatientService>();
         builder.Services.AddTransient<PatientTools>();
-        // Singletons (they are stateless), so that services resolved from the root provider can use them.
+        // Singletons, because they are stateless.
         builder.Services.AddValidatorsFromAssemblyContaining<PatientVitalsValidator>(ServiceLifetime.Singleton);
         return builder;
     }

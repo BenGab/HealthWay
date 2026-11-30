@@ -1,4 +1,6 @@
-using HealthWay.Agents.Application.Patients;
+using HealthWay.Agents.Application.Patients.Commands;
+using HealthWay.Agents.Application.Patients.Events;
+using HealthWay.Agents.Application.Patients.Queries;
 using HealthWay.Agents.Application.Persistence;
 using HealthWay.Common;
 using JasperFx;
@@ -24,7 +26,7 @@ internal static class PersistenceRegistration
         builder.AddNpgsqlDataSource(ServiceNames.PatientDb);
         builder.AddQdrantClient(ServiceNames.PatientVector);
 
-        // Singletons, because the singleton agent resolves its tools from the root provider.
+        // Singletons: they are safe to share, and each unit of work creates its own scope.
         builder.Services.AddSingleton<IUnitOfWorkFactory, UnitOfWorkFactory>();
         builder.Services.AddSingleton<IComplaintVectorRepository, ComplaintVectorRepository>();
 
@@ -54,7 +56,10 @@ internal static class PersistenceRegistration
 
             // Only explicit handlers: by convention AskAgentHandler would be taken for a message handler too.
             options.Discovery.DisableConventionalDiscovery()
-                .IncludeType<IndexComplaintHandler>();
+                .IncludeType<RegisterPatientWithComplaintHandler>()
+                .IncludeType<FindPatientHandler>()
+                .IncludeType<SearchPatientInMemoryHandler>()
+                .IncludeType<ComplaintRecordedHandler>();
 
             // Qdrant and Ollama clients are registered through factories, and the repositories are internal.
             options.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;

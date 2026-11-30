@@ -1,4 +1,4 @@
-using HealthWay.Agents.Application.Patients;
+using HealthWay.Agents.Application.Patients.Events;
 using JasperFx;
 using JasperFx.CodeGeneration;
 using Wolverine.Configuration;
